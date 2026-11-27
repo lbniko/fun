@@ -9,7 +9,7 @@ const people = [
   { id: "geri", name: "Geri", om5: "01793", ejg: "2025N09EJG793" },
   { id: "992", name: "Miki", om5: "26992", ejg: "2023B30EJG992" },
   { id: "goz", name: "Barni", om5: "98502", ejg: "2021B09EJG502" },
-  { id: "abel", name: "Ábel", om5: "85466", ejg: "2022N21EJG466" },
+  { id: "abel", name: "Ábel", om5: "85455", ejg: "2022N21EJG466" },
   { id: "nimrod", name: "Nimród", om5: "04462", ejg: "2023C25EJG462" },
 ];
 
