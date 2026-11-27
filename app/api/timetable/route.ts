@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { load } from "cheerio";
 
 export const days = ["H\u00e9tf\u0151", "Kedd", "Szerda", "Cs\u00fct\u00f6rt\u00f6k", "P\u00e9ntek"] as const;
@@ -52,14 +52,15 @@ export async function POST(request: NextRequest) {
     if (!response.ok) return Response.json({ error: "Timetable service is unavailable" }, { status: 502 });
 
     const html = new TextDecoder("windows-1250").decode(await response.arrayBuffer());
-    if (!html.includes("<BIG>") || !html.toLocaleLowerCase("hu").includes("\u00f3rarendje")) {
+    const $ = load(html);
+    const pageText = $.text().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("hu");
+    if (!pageText.includes("orarendje")) {
       return Response.json({ error: "Timetable not found for these codes" }, { status: 404 });
     }
 
-    const $ = load(html);
     const timetable = Object.fromEntries(days.map((day) => [day, {}])) as TimetableWeek;
     for (let period = 0; period <= 7; period++) {
-      const codeRow = $("tr").filter((_, row) => $(row).text().trim().startsWith(`${period}.`)).first();
+      const codeRow = $(`tr:contains("${period}.")`).first();
       const teacherRow = codeRow.next();
       days.forEach((day, index) => {
         const code = codeRow.find("td").eq(index + 1).text().trim() || "-";
@@ -80,4 +81,4 @@ export async function POST(request: NextRequest) {
     console.error("Error fetching timetable:", error);
     return Response.json({ error: "Failed to fetch timetable" }, { status: 502 });
   }
-}
+}\n
