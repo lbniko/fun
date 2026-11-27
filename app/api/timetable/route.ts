@@ -46,21 +46,26 @@ export async function POST(request: NextRequest) {
         "content-type": "application/x-www-form-urlencoded",
         Referer: "https://suli.ejg.hu/intranet/szulkuk/menu.php",
       },
-      body: new URLSearchParams({ EMAIL: "(:", DIAKKOD: EJG_code, OMKOD: OM5, orarend: "Választ" }),
+      body: `EMAIL=0&DIAKKOD=${encodeURIComponent(EJG_code)}&OMKOD=${encodeURIComponent(OM5)}&orarend=V%E1laszt`,
       cache: "no-store",
     });
     if (!response.ok) return Response.json({ error: "Timetable service is unavailable" }, { status: 502 });
 
     const html = new TextDecoder("windows-1250").decode(await response.arrayBuffer());
     const $ = load(html);
-    const pageText = $.text().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("hu");
-    if (!pageText.includes("orarendje")) {
+    const periodRows = Array.from({ length: 8 }, (_, period) =>
+      $("tr").filter((_, row) => {
+        const cells = $(row).find("td");
+        return cells.length >= 6 && cells.first().text().trim() === `${period}.`;
+      }).first(),
+    );
+    if (!periodRows.some((row) => row.length > 0)) {
       return Response.json({ error: "Timetable not found for these codes" }, { status: 404 });
     }
 
     const timetable = Object.fromEntries(days.map((day) => [day, {}])) as TimetableWeek;
     for (let period = 0; period <= 7; period++) {
-      const codeRow = $(`tr:contains("${period}.")`).first();
+      const codeRow = periodRows[period];
       const teacherRow = codeRow.next();
       days.forEach((day, index) => {
         const code = codeRow.find("td").eq(index + 1).text().trim() || "-";
