@@ -81,4 +81,4 @@ export async function POST(request: NextRequest) {
     console.error("Error fetching timetable:", error);
     return Response.json({ error: "Failed to fetch timetable" }, { status: 502 });
   }
-}\n
+}
