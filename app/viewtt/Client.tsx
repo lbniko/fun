@@ -7,7 +7,7 @@ const people = [
   { id: "me", name: "\u00c9n", om5: "06948", ejg: "2025C23EJG948" },
   { id: "viktor", name: "Viktor", om5: "05414", ejg: "2025F33EJG414" },
   { id: "geri", name: "Geri", om5: "01793", ejg: "2025N09EJG793" },
-  { id: "992", name: "EJG 992", om5: "26992", ejg: "2023B30EJG992" },
+  { id: "992", name: "Miki", om5: "26992", ejg: "2023B30EJG992" },
 ];
 
 export default function Client() {
