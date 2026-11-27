@@ -7,7 +7,7 @@ import type { TimetableWeek } from "@/app/api/timetable/route";
 export const days = ["H\u00e9tf\u0151", "Kedd", "Szerda", "Cs\u00fct\u00f6rt\u00f6k", "P\u00e9ntek"] as const;
 export type DayType = (typeof days)[number];
 export const periodTimes: Record<number, string> = {
-  0: "7:15 - 8:00", 1: "8:15 - 9:00", 2: "9:15 - 10:00", 3: "10:15 - 11:00",
+  0: "7:15/7:30 - 8:00/8:15", 1: "8:15 - 9:00", 2: "9:15 - 10:00", 3: "10:15 - 11:00",
   4: "11:15 - 12:00", 5: "12:25 - 13:10", 6: "13:35 - 14:20", 7: "14:30 - 15:15",
 };
 

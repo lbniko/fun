@@ -32,7 +32,7 @@ export default function Client() {
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-6 sm:px-8">
         <section className="min-h-[42vh] border-b border-slate-800 pb-6" aria-labelledby="people-heading">
-          <h1 id="people-heading" className="mb-4 text-2xl font-bold">Timetables</h1>
+          <h1 id="people-heading" className="mb-4 text-2xl font-bold">Órarendek</h1>
           <div className="grid gap-3 sm:grid-cols-2">
             {people.map((person) => <button key={person.id} onClick={() => { setSelected(person); setCustomError(""); }} aria-pressed={selected?.id === person.id}
               className={`rounded-xl border p-4 text-left transition-colors ${selected?.id === person.id ? "border-red-500 bg-slate-800 ring-2 ring-red-500/30" : "border-slate-700 bg-slate-900 hover:border-slate-500"}`}>
