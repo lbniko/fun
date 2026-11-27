@@ -20,7 +20,7 @@ export default function Timetable({ student, omid }: Props) {
         const lessons = Object.entries(timetable[selectedDay] || {}).filter(([, lesson]) => lesson.code !== "-");
         return lessons.length ? <div className="divide-y divide-slate-700">
           {lessons.map(([period, lesson]) => <div key={period} className="flex items-center gap-4 py-3">
-            <div className="w-24 shrink-0 text-xs font-medium text-slate-400"><div>Period {Number(period) + 1}</div><div>{periodTimes[Number(period)]}</div></div>
+            <div className="w-24 shrink-0 text-xs font-medium text-slate-400"><div>Period {Number(period)}</div><div>{periodTimes[Number(period)]}</div></div>
             <div className="min-w-0 flex-1"><div className="font-semibold text-slate-100">{lesson.subject_name}</div><div className="text-sm text-slate-400">{lesson.teacher}</div></div>
             {lesson.room && <span className="text-sm text-slate-400">{lesson.room}</span>}
           </div>)}
