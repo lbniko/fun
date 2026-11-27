@@ -2,88 +2,39 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { TimetableWeek } from "@/app/api/timetable1/route";
+import type { TimetableWeek } from "@/app/api/timetable/route";
 
-export type DayType = "Hétfő" | "Kedd" | "Szerda" | "Csütörtök" | "Péntek";
-
-const days: DayType[] = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek"];
-
-export const periodTimes = {
-  0: "7:15 - 8:00",
-  1: "8:15 - 9:00",
-  2: "9:15 - 10:00",
-  3: "10:15 - 11:00",
-  4: "11:15 - 12:00",
-  5: "12:25 - 13:10",
-  6: "13:35 - 14:20",
-  7: "14:30 - 15:15",
+export const days = ["H\u00e9tf\u0151", "Kedd", "Szerda", "Cs\u00fct\u00f6rt\u00f6k", "P\u00e9ntek"] as const;
+export type DayType = (typeof days)[number];
+export const periodTimes: Record<number, string> = {
+  0: "7:15 - 8:00", 1: "8:15 - 9:00", 2: "9:15 - 10:00", 3: "10:15 - 11:00",
+  4: "11:15 - 12:00", 5: "12:25 - 13:10", 6: "13:35 - 14:20", 7: "14:30 - 15:15",
 };
 
-interface UseTimetableProps {
-  initialDay?: DayType;
-  number: number;
-}
-
-interface UseTimetableReturn {
-  timetable: TimetableWeek | null;
-  isLoading: boolean;
-  isError: Error | null;
-  selectedDay: DayType;
-  setSelectedDay: (day: DayType) => void;
-  periodTimes: typeof periodTimes;
-  days: typeof days;
-}
-
-const fetcher = async (url: string) => {
-  const response = await fetch(url);
-
+const fetcher = async ([url, student, omid]: [string, string, string]): Promise<TimetableWeek> => {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ EJG_code: student, OM5: omid }),
+  });
   if (!response.ok) {
-    throw new Error(`Failed to fetch timetable: ${response.statusText}`);
+    const error = await response.json().catch(() => null);
+    throw new Error(error?.error || "Nem siker\u00fclt bet\u00f6lteni az \u00f3rarendet.");
   }
-
   return response.json();
 };
 
-export const useTimetable = ({
-  initialDay,
-  number
-}: UseTimetableProps = { number: 1 }): UseTimetableReturn => {
+export function useTimetable(student: string, omid: string) {
   const [selectedDay, setSelectedDay] = useState<DayType>(() => {
-    if (initialDay) return initialDay;
-
-    // Day indexes: 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const today = new Date().getDay();
+    if (today === 0 || today === 6) return "H\u00e9tf\u0151";
     const now = new Date();
-    if (now.getDay() === 0 || now.getDay() === 6) return "Hétfő";
-    const todayAt1515 = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate(),
-      15,
-      15,
-      0,
-      0,
-    );
-    const todayName = days[now.getDay() - 1];
-    const tomorrowName = days[now.getDay()];
-    const isItAfter1515 = todayAt1515 < now;
-    if (isItAfter1515 && todayName != "Péntek") return tomorrowName;
-    return todayName;
+    return now.getHours() >= 15 && today < 5 ? days[today] : days[today - 1];
   });
-
-  const { data, error } = useSWR<TimetableWeek>(`/api/timetable${number}`, fetcher, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    refreshInterval: 1000 * 60 * 60,
-    dedupingInterval: 1000 * 60 * 5,
-  });
-
-  return {
-    timetable: data || null,
-    isLoading: !data && !error,
-    isError: error || null,
-    selectedDay,
-    setSelectedDay,
-    periodTimes,
-    days,
-  };
-};
+  const { data, error, isLoading } = useSWR<TimetableWeek>(
+    student && omid ? ["/api/timetable", student, omid] : null,
+    fetcher,
+    { revalidateOnFocus: false, revalidateOnReconnect: false, refreshInterval: 3600000, dedupingInterval: 300000 },
+  );
+  return { timetable: data || null, isLoading, isError: error as Error | undefined, selectedDay, setSelectedDay, days };
+}
