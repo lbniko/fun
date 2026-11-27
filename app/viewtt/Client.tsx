@@ -29,9 +29,9 @@ export default function Client() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-6 sm:px-8">
-        <section className="min-h-[42vh] border-b border-slate-800 pb-6" aria-labelledby="people-heading">
+    <main className="h-dvh overflow-hidden bg-slate-950 text-slate-100">
+      <div className="mx-auto flex h-full max-w-5xl flex-col px-4 pt-5 sm:px-8">
+        <section className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5" aria-labelledby="people-heading">
           <h1 id="people-heading" className="mb-4 text-2xl font-bold">Órarendek</h1>
           <div className="grid gap-3 sm:grid-cols-2">
             {people.map((person) => <button key={person.id} onClick={() => { setSelected(person); setCustomError(""); }} aria-pressed={selected?.id === person.id}
@@ -53,8 +53,8 @@ export default function Client() {
             </form>
           </div>
         </section>
-        <section className="flex flex-1 flex-col items-center pt-6" aria-label="Kiválasztott órarend">
-          {selected && <div className="mb-3 w-full max-w-4xl"><h2 className="text-xl font-bold">{selected.name}</h2><p className="text-sm text-slate-400">EJG: {selected.ejg} · OM5: {selected.om5}</p></div>}
+        <section className="flex h-[42dvh] min-h-60 max-h-96 shrink-0 flex-col items-center border-t border-slate-800 bg-slate-950 pb-3 pt-3" aria-label="Kiválasztott órarend">
+          {selected && <div className="mb-2 w-full max-w-4xl shrink-0"><h2 className="text-lg font-bold">{selected.name}</h2><p className="text-xs text-slate-400">EJG: {selected.ejg} · OM5: {selected.om5}</p></div>}
           <Timetable key={`${selected?.ejg ?? "empty"}-${selected?.om5 ?? ""}`} student={selected?.ejg ?? ""} omid={selected?.om5 ?? ""} />
         </section>
       </div>
